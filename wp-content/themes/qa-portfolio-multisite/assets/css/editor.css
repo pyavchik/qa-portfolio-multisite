@@ -1,0 +1,16 @@
+:root {
+  --qa-bg: #f4f8fb;
+  --qa-surface: #ffffff;
+  --qa-ink: #1b2733;
+  --qa-muted: #5f7283;
+  --qa-border: #d7e1ea;
+  --qa-accent: #1769aa;
+  --qa-accent-soft: #e8f2fb;
+  --qa-success: #2d7d46;
+  --qa-success-soft: #e8f6ed;
+}
+
+body.block-editor-page {
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--qa-ink);
+}

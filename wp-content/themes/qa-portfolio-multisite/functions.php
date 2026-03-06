@@ -1,0 +1,241 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function qa_portfolio_theme_setup(): void
+{
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('html5', ['search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script']);
+    add_theme_support('align-wide');
+    add_theme_support('responsive-embeds');
+    add_theme_support('editor-styles');
+    add_editor_style('assets/css/editor.css');
+
+    register_nav_menus([
+        'primary' => __('Primary Navigation', 'qa-portfolio-multisite'),
+        'footer'  => __('Footer Navigation', 'qa-portfolio-multisite'),
+    ]);
+}
+add_action('after_setup_theme', 'qa_portfolio_theme_setup');
+
+function qa_portfolio_enqueue_assets(): void
+{
+    wp_enqueue_style(
+        'qa-portfolio-fonts',
+        'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap',
+        [],
+        null
+    );
+
+    wp_enqueue_style(
+        'qa-portfolio-style',
+        get_template_directory_uri() . '/assets/css/site.css',
+        ['qa-portfolio-fonts'],
+        '1.0.0'
+    );
+
+    wp_enqueue_script(
+        'qa-portfolio-script',
+        get_template_directory_uri() . '/assets/js/site.js',
+        [],
+        '1.0.0',
+        true
+    );
+}
+add_action('wp_enqueue_scripts', 'qa_portfolio_enqueue_assets');
+
+function qa_portfolio_body_classes(array $classes): array
+{
+    if (is_front_page()) {
+        $classes[] = 'qa-front-page';
+    }
+
+    return $classes;
+}
+add_filter('body_class', 'qa_portfolio_body_classes');
+
+function qa_portfolio_excerpt_more(string $more): string
+{
+    return '...';
+}
+add_filter('excerpt_more', 'qa_portfolio_excerpt_more');
+
+function qa_portfolio_menu_fallback(): void
+{
+    echo '<ul class="menu">';
+    wp_list_pages([
+        'title_li' => '',
+        'depth'    => 1,
+    ]);
+    echo '</ul>';
+}
+
+function qa_portfolio_get_meta_list(int $post_id, string $meta_key): array
+{
+    $raw = (string) get_post_meta($post_id, $meta_key, true);
+    if ($raw === '') {
+        return [];
+    }
+
+    $items = preg_split('/\r\n|\r|\n/', $raw);
+    $items = array_map('trim', $items ?: []);
+
+    return array_values(array_filter($items));
+}
+
+function qa_portfolio_render_list(array $items, string $class = 'qa-inline-list'): void
+{
+    if (!$items) {
+        return;
+    }
+
+    echo '<ul class="' . esc_attr($class) . '">';
+    foreach ($items as $item) {
+        echo '<li>' . esc_html($item) . '</li>';
+    }
+    echo '</ul>';
+}
+
+function qa_portfolio_render_section_heading(string $eyebrow, string $title, string $copy = ''): void
+{
+    echo '<div class="section-heading">';
+    echo '<p class="eyebrow">' . esc_html($eyebrow) . '</p>';
+    echo '<h2>' . esc_html($title) . '</h2>';
+    if ($copy !== '') {
+        echo '<p class="section-copy">' . esc_html($copy) . '</p>';
+    }
+    echo '</div>';
+}
+
+function qa_portfolio_register_pattern_category(): void
+{
+    if (function_exists('register_block_pattern_category')) {
+        register_block_pattern_category('qa-portfolio', [
+            'label' => __('QA Portfolio', 'qa-portfolio-multisite'),
+        ]);
+    }
+}
+add_action('init', 'qa_portfolio_register_pattern_category');
+
+function qa_portfolio_profile_defaults(): array
+{
+    return [
+        'full_name'         => 'Name Placeholder',
+        'role_title'        => 'Manual QA Engineer / QA Specialist',
+        'hero_summary'      => 'Manual QA Engineer / QA Specialist focused on web testing, API validation, structured documentation, and defect prevention from requirement review through release reporting.',
+        'hero_supporting'   => 'I help teams reduce release risk by combining careful test design, practical UI and API coverage, and documentation that developers and product managers can act on quickly.',
+        'cv_url'            => '',
+        'email'             => 'email@example.com',
+        'linkedin_url'      => 'https://linkedin.com',
+        'github_url'        => '',
+        'telegram_url'      => '',
+        'contact_cta'       => 'If you need a QA specialist who can test web products thoroughly, document clearly, and work effectively with cross-functional teams, let’s talk.',
+        'contact_heading'   => 'Open to QA opportunities',
+    ];
+}
+
+function qa_portfolio_get_profile_value(string $key): string
+{
+    $defaults = qa_portfolio_profile_defaults();
+    $fallback = $defaults[$key] ?? '';
+    $value = get_option('qa_portfolio_' . $key, $fallback);
+
+    return is_string($value) ? $value : $fallback;
+}
+
+function qa_portfolio_register_profile_settings(): void
+{
+    $fields = array_keys(qa_portfolio_profile_defaults());
+    foreach ($fields as $field) {
+        register_setting('qa_portfolio_profile', 'qa_portfolio_' . $field, [
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => qa_portfolio_profile_defaults()[$field],
+        ]);
+    }
+
+    register_setting('qa_portfolio_profile', 'qa_portfolio_hero_summary', [
+        'type'              => 'string',
+        'sanitize_callback' => 'sanitize_textarea_field',
+        'default'           => qa_portfolio_profile_defaults()['hero_summary'],
+    ]);
+    register_setting('qa_portfolio_profile', 'qa_portfolio_hero_supporting', [
+        'type'              => 'string',
+        'sanitize_callback' => 'sanitize_textarea_field',
+        'default'           => qa_portfolio_profile_defaults()['hero_supporting'],
+    ]);
+    register_setting('qa_portfolio_profile', 'qa_portfolio_contact_cta', [
+        'type'              => 'string',
+        'sanitize_callback' => 'sanitize_textarea_field',
+        'default'           => qa_portfolio_profile_defaults()['contact_cta'],
+    ]);
+}
+add_action('admin_init', 'qa_portfolio_register_profile_settings');
+
+function qa_portfolio_add_profile_page(): void
+{
+    add_menu_page(
+        __('Candidate Profile', 'qa-portfolio-multisite'),
+        __('Candidate Profile', 'qa-portfolio-multisite'),
+        'manage_options',
+        'qa-portfolio-profile',
+        'qa_portfolio_render_profile_page',
+        'dashicons-id',
+        61
+    );
+}
+add_action('admin_menu', 'qa_portfolio_add_profile_page');
+
+function qa_portfolio_render_profile_field(string $label, string $option_key, string $type = 'text', string $description = ''): void
+{
+    $value = qa_portfolio_get_profile_value($option_key);
+    echo '<tr>';
+    echo '<th scope="row"><label for="qa_portfolio_' . esc_attr($option_key) . '">' . esc_html($label) . '</label></th>';
+    echo '<td>';
+    if ($type === 'textarea') {
+        echo '<textarea class="large-text" rows="4" id="qa_portfolio_' . esc_attr($option_key) . '" name="qa_portfolio_' . esc_attr($option_key) . '">' . esc_textarea($value) . '</textarea>';
+    } else {
+        echo '<input class="regular-text" type="' . esc_attr($type) . '" id="qa_portfolio_' . esc_attr($option_key) . '" name="qa_portfolio_' . esc_attr($option_key) . '" value="' . esc_attr($value) . '">';
+    }
+    if ($description !== '') {
+        echo '<p class="description">' . esc_html($description) . '</p>';
+    }
+    echo '</td>';
+    echo '</tr>';
+}
+
+function qa_portfolio_render_profile_page(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e('Candidate Profile', 'qa-portfolio-multisite'); ?></h1>
+        <p><?php esc_html_e('These fields are saved per subsite and power the homepage and contact sections.', 'qa-portfolio-multisite'); ?></p>
+        <form method="post" action="options.php">
+            <?php settings_fields('qa_portfolio_profile'); ?>
+            <table class="form-table" role="presentation">
+                <tbody>
+                    <?php
+                    qa_portfolio_render_profile_field('Full name', 'full_name');
+                    qa_portfolio_render_profile_field('Role title', 'role_title');
+                    qa_portfolio_render_profile_field('Hero summary', 'hero_summary', 'textarea');
+                    qa_portfolio_render_profile_field('Hero supporting copy', 'hero_supporting', 'textarea');
+                    qa_portfolio_render_profile_field('CV URL', 'cv_url', 'url');
+                    qa_portfolio_render_profile_field('Email', 'email', 'email');
+                    qa_portfolio_render_profile_field('LinkedIn URL', 'linkedin_url', 'url');
+                    qa_portfolio_render_profile_field('GitHub URL', 'github_url', 'url');
+                    qa_portfolio_render_profile_field('Telegram URL', 'telegram_url', 'url', 'Use a full URL such as https://t.me/username');
+                    qa_portfolio_render_profile_field('Contact heading', 'contact_heading');
+                    qa_portfolio_render_profile_field('Contact CTA', 'contact_cta', 'textarea');
+                    ?>
+                </tbody>
+            </table>
+            <?php submit_button(); ?>
+        </form>
+    </div>
+    <?php
+}
