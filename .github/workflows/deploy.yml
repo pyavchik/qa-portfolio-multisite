@@ -1,0 +1,47 @@
+name: Deploy Theme And MU Plugin
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PROD_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.PROD_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync theme
+        shell: bash
+        run: |
+          rsync -av --delete \
+            -e "ssh -i ~/.ssh/id_ed25519" \
+            wp-content/themes/qa-portfolio-multisite/ \
+            "${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}:${{ secrets.PROD_THEME_PATH }}/"
+
+      - name: Sync MU plugin
+        shell: bash
+        run: |
+          rsync -av \
+            -e "ssh -i ~/.ssh/id_ed25519" \
+            wp-content/mu-plugins/qa-portfolio-network.php \
+            "${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}:${{ secrets.PROD_MU_PLUGIN_PATH }}/"
+
+      - name: Fix ownership and run lightweight verification
+        shell: bash
+        run: |
+          ssh -i ~/.ssh/id_ed25519 "${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}" \
+            "chown -R www-data:www-data ${{ secrets.PROD_THEME_PATH }} && \
+             chown www-data:www-data ${{ secrets.PROD_MU_PLUGIN_PATH }}/qa-portfolio-network.php && \
+             nginx -t"
