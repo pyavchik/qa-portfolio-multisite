@@ -936,6 +936,182 @@ textarea {
   color: #7f5f01;
 }
 
+.jira-issue-view {
+  display: grid;
+  gap: 1rem;
+}
+
+.jira-issue-topbar,
+.jira-panel,
+.jira-comment {
+  border: 1px solid #dfe1e6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(9, 30, 66, 0.08);
+}
+
+.jira-issue-topbar {
+  padding: 1rem 1rem 1.15rem;
+}
+
+.jira-issue-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 0.7rem;
+  color: #5e6c84;
+  font-size: 0.88rem;
+}
+
+.jira-issue-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.jira-type-badge,
+.jira-key-badge,
+.jira-status-badge,
+.jira-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.jira-type-badge {
+  background: #e9f2ff;
+  color: #0c66e4;
+}
+
+.jira-key-badge {
+  background: #f4f5f7;
+  color: #172b4d;
+}
+
+.jira-status-badge--open {
+  background: #e3fcef;
+  color: #216e4e;
+}
+
+.jira-priority-badge--high {
+  background: #fff3eb;
+  color: #a54800;
+}
+
+.jira-priority-badge--low {
+  background: #fff7d6;
+  color: #7f5f01;
+}
+
+.jira-issue-summary {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.jira-issue-meta {
+  margin: 0.55rem 0 0;
+  color: #5e6c84;
+}
+
+.jira-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.jira-field {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid #ebecf0;
+  border-radius: 8px;
+  background: #f7f8f9;
+}
+
+.jira-field__label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: #5e6c84;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.jira-field__value {
+  color: #172b4d;
+  font-weight: 600;
+}
+
+.jira-panel {
+  overflow: hidden;
+}
+
+.jira-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #ebecf0;
+  background: #f7f8f9;
+}
+
+.jira-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  color: #172b4d;
+}
+
+.jira-panel__body {
+  padding: 1rem;
+}
+
+.jira-panel__body > *:last-child {
+  margin-bottom: 0;
+}
+
+.jira-related-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.jira-related-list li + li {
+  margin-top: 0.5rem;
+}
+
+.jira-comment {
+  padding: 1rem;
+}
+
+.jira-comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.jira-comment__author {
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.jira-comment__time {
+  color: #5e6c84;
+  font-size: 0.92rem;
+}
+
+.jira-comment__body > *:last-child {
+  margin-bottom: 0;
+}
+
 .doc-sidebar {
   position: sticky;
   top: 96px;
@@ -1108,6 +1284,10 @@ textarea {
 
   .doc-title-row {
     flex-direction: column;
+  }
+
+  .jira-field-grid {
+    grid-template-columns: 1fr;
   }
 
   .doc-sidebar {
