@@ -4,7 +4,11 @@ get_header();
 <?php while (have_posts()) : the_post(); ?>
 <section class="page-hero"><div class="container"><div class="page-hero__content"><p class="eyebrow">QA Project</p><h1><?php the_title(); ?></h1><p class="section-copy"><?php echo esc_html(get_the_excerpt() ?: 'Case study covering goal, scope, testing types, artifacts, tools, findings, and impact.'); ?></p></div></div></section>
 <section class="section"><div class="container grid-2">
-  <article class="project-card"><h2>Overview</h2><?php the_content(); ?></article>
+  <article class="project-card">
+    <?php qa_portfolio_render_post_thumbnail(); ?>
+    <h2>Overview</h2>
+    <?php the_content(); ?>
+  </article>
   <article class="project-card"><h2>Project details</h2>
     <p><strong>Goal:</strong> <?php echo esc_html(get_post_meta(get_the_ID(), 'qa_project_goal', true)); ?></p>
     <p><strong>Scope:</strong> <?php echo esc_html(get_post_meta(get_the_ID(), 'qa_project_scope', true)); ?></p>

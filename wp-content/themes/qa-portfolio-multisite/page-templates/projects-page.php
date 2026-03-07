@@ -3,15 +3,24 @@
 Template Name: Projects Page
 */
 get_header();
+if (have_posts()) {
+    the_post();
+}
+
+$page_content = trim((string) get_post_field('post_content', get_the_ID()));
 $projects = new WP_Query([
     'post_type'      => 'qa_project',
     'posts_per_page' => 12,
 ]);
 ?>
 <section class="page-hero"><div class="container"><div class="page-hero__content"><p class="eyebrow">Projects</p><h1><?php the_title(); ?></h1><p class="section-copy">Case studies showing scope, testing types, artifacts, findings, and impact.</p></div></div></section>
+<?php if ($page_content !== '') : ?>
+<section class="section"><div class="container card rich-text"><?php echo apply_filters('the_content', $page_content); ?></div></section>
+<?php endif; ?>
 <section class="section"><div class="container cards-grid">
 <?php if ($projects->have_posts()) : while ($projects->have_posts()) : $projects->the_post(); ?>
     <article class="project-card">
+        <?php qa_portfolio_render_post_thumbnail(); ?>
         <span class="badge">QA Project</span>
         <h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
         <p><?php echo esc_html(get_the_excerpt()); ?></p>

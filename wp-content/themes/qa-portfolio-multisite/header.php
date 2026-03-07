@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e('Skip to content', 'qa-portfolio-multisite'); ?></a>
 <header class="site-header">
     <div class="container site-header__inner">
         <div class="branding">
@@ -27,6 +28,7 @@ if (!defined('ABSPATH')) {
                 'container'      => false,
                 'menu_class'     => 'menu',
                 'menu_id'        => 'primary-menu',
+                'items_wrap'     => '<ul id="%1$s" class="%2$s" data-nav-menu>%3$s</ul>',
                 'fallback_cb'    => 'qa_portfolio_menu_fallback',
             ]);
             ?>

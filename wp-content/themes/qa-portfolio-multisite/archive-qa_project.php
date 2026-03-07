@@ -5,6 +5,7 @@ get_header();
 <section class="section"><div class="container cards-grid">
 <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
   <article class="project-card">
+    <?php qa_portfolio_render_post_thumbnail(); ?>
     <span class="badge">QA Project</span>
     <h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
     <p><?php echo esc_html(get_the_excerpt()); ?></p>

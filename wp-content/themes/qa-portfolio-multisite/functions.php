@@ -62,9 +62,12 @@ function qa_portfolio_excerpt_more(string $more): string
 }
 add_filter('excerpt_more', 'qa_portfolio_excerpt_more');
 
-function qa_portfolio_menu_fallback(): void
+function qa_portfolio_menu_fallback(array $args = []): void
 {
-    echo '<ul class="menu">';
+    $menu_id = !empty($args['menu_id']) ? ' id="' . esc_attr((string) $args['menu_id']) . '"' : '';
+    $data_attr = (!empty($args['theme_location']) && $args['theme_location'] === 'primary') ? ' data-nav-menu' : '';
+
+    echo '<ul class="menu"' . $menu_id . $data_attr . '>';
     wp_list_pages([
         'title_li' => '',
         'depth'    => 1,
@@ -96,6 +99,19 @@ function qa_portfolio_render_list(array $items, string $class = 'qa-inline-list'
         echo '<li>' . esc_html($item) . '</li>';
     }
     echo '</ul>';
+}
+
+function qa_portfolio_render_post_thumbnail(string $class = 'card-media'): void
+{
+    if (!has_post_thumbnail()) {
+        return;
+    }
+
+    echo '<div class="' . esc_attr($class) . '">';
+    the_post_thumbnail('large', [
+        'loading' => 'lazy',
+    ]);
+    echo '</div>';
 }
 
 function qa_portfolio_render_section_heading(string $eyebrow, string $title, string $copy = ''): void
@@ -144,6 +160,70 @@ function qa_portfolio_get_profile_value(string $key): string
 
     return is_string($value) ? $value : $fallback;
 }
+
+function qa_portfolio_get_meta_description(): string
+{
+    if (is_front_page()) {
+        return qa_portfolio_get_profile_value('hero_summary');
+    }
+
+    if (is_page_template('page-templates/about-page.php')) {
+        return 'Learn how this QA specialist approaches testing, requirement analysis, UI validation, and cross-functional collaboration.';
+    }
+
+    if (is_page_template('page-templates/skills-page.php')) {
+        return 'Structured overview of QA skills including web testing, API testing, test design techniques, documentation, HTML/CSS, SQL, and client-server knowledge.';
+    }
+
+    if (is_page_template('page-templates/projects-page.php') || is_post_type_archive('qa_project')) {
+        return 'Case studies showing QA work in web testing, API validation, documentation, bug reporting, and requirement analysis.';
+    }
+
+    if (is_page_template('page-templates/artifacts-page.php') || is_post_type_archive('qa_artifact')) {
+        return 'Examples of test cases, checklists, bug reports, summary reports, and QA review notes presented in a recruiter-friendly format.';
+    }
+
+    if (is_page_template('page-templates/tools-page.php')) {
+        return 'Practical QA toolset including Postman, TestRail, Confluence, DevTools, Git, Ubuntu, Docker, SQL, and WordPress Multisite.';
+    }
+
+    if (is_page_template('page-templates/contact-page.php')) {
+        return 'Contact a Manual QA Engineer candidate for opportunities involving web testing, API validation, and QA documentation.';
+    }
+
+    if (is_post_type_archive('qa_note')) {
+        return 'Short QA notes on testing process, requirement analysis, bug reporting, and practical quality thinking.';
+    }
+
+    if (is_singular()) {
+        $excerpt = trim(wp_strip_all_tags((string) get_the_excerpt()));
+        if ($excerpt !== '') {
+            return $excerpt;
+        }
+
+        $content = trim(wp_strip_all_tags((string) get_post_field('post_content', get_queried_object_id())));
+        if ($content !== '') {
+            return wp_trim_words($content, 26, '...');
+        }
+    }
+
+    return '';
+}
+
+function qa_portfolio_print_meta_description(): void
+{
+    if (class_exists('WPSEO_Frontend') || defined('RANK_MATH_VERSION') || defined('SEOPRESS_VERSION')) {
+        return;
+    }
+
+    $description = qa_portfolio_get_meta_description();
+    if ($description === '') {
+        return;
+    }
+
+    echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+}
+add_action('wp_head', 'qa_portfolio_print_meta_description', 1);
 
 function qa_portfolio_register_profile_settings(): void
 {

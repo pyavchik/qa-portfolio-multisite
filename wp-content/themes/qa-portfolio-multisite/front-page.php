@@ -11,6 +11,11 @@ $featured_artifacts = new WP_Query([
     'posts_per_page' => 3,
 ]);
 
+$featured_notes = new WP_Query([
+    'post_type'      => 'qa_note',
+    'posts_per_page' => 2,
+]);
+
 $full_name = qa_portfolio_get_profile_value('full_name');
 $role_title = qa_portfolio_get_profile_value('role_title');
 $hero_summary = qa_portfolio_get_profile_value('hero_summary');
@@ -113,6 +118,7 @@ $contact_cta = qa_portfolio_get_profile_value('contact_cta');
             <?php if ($featured_projects->have_posts()) : ?>
                 <?php while ($featured_projects->have_posts()) : $featured_projects->the_post(); ?>
                     <article class="project-card">
+                        <?php qa_portfolio_render_post_thumbnail(); ?>
                         <span class="badge"><?php echo esc_html(get_post_meta(get_the_ID(), 'qa_project_scope', true) ?: 'QA Project'); ?></span>
                         <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
                         <p><?php echo esc_html(get_the_excerpt() ?: 'Detailed case study covering scope, artifacts, findings, and impact.'); ?></p>
@@ -184,6 +190,7 @@ $contact_cta = qa_portfolio_get_profile_value('contact_cta');
             <?php if ($featured_artifacts->have_posts()) : ?>
                 <?php while ($featured_artifacts->have_posts()) : $featured_artifacts->the_post(); ?>
                     <article class="artifact-card">
+                        <?php qa_portfolio_render_post_thumbnail(); ?>
                         <span class="badge badge--success"><?php echo esc_html(get_post_meta(get_the_ID(), 'qa_artifact_type', true) ?: 'QA Artifact'); ?></span>
                         <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
                         <p><?php echo esc_html(get_the_excerpt() ?: 'Structured artifact demonstrating QA logic, documentation quality, and practical reporting.'); ?></p>
@@ -197,6 +204,23 @@ $contact_cta = qa_portfolio_get_profile_value('contact_cta');
         </div>
     </div>
 </section>
+
+<?php if ($featured_notes->have_posts()) : ?>
+<section class="section">
+    <div class="container">
+        <?php qa_portfolio_render_section_heading('QA Notes', 'Short notes on testing approach', 'Optional thought pieces and review notes that show how QA thinking is applied beyond checklist execution.'); ?>
+        <div class="grid-2">
+            <?php while ($featured_notes->have_posts()) : $featured_notes->the_post(); ?>
+                <article class="note-card">
+                    <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+                    <p><?php echo esc_html(get_the_excerpt() ?: 'Short QA note on requirements, reporting, or practical test thinking.'); ?></p>
+                    <a class="button button--ghost" href="<?php the_permalink(); ?>">Read note</a>
+                </article>
+            <?php endwhile; wp_reset_postdata(); ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <section class="section">
     <div class="container grid-2">
