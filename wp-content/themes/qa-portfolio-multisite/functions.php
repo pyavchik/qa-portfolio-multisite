@@ -35,14 +35,6 @@ function qa_portfolio_enqueue_assets(): void
         ['qa-portfolio-fonts'],
         '1.0.0'
     );
-
-    wp_enqueue_script(
-        'qa-portfolio-script',
-        get_template_directory_uri() . '/assets/js/site.js',
-        [],
-        '1.0.0',
-        true
-    );
 }
 add_action('wp_enqueue_scripts', 'qa_portfolio_enqueue_assets');
 
@@ -65,9 +57,8 @@ add_filter('excerpt_more', 'qa_portfolio_excerpt_more');
 function qa_portfolio_menu_fallback(array $args = []): void
 {
     $menu_id = !empty($args['menu_id']) ? ' id="' . esc_attr((string) $args['menu_id']) . '"' : '';
-    $data_attr = (!empty($args['theme_location']) && $args['theme_location'] === 'primary') ? ' data-nav-menu' : '';
 
-    echo '<ul class="menu"' . $menu_id . $data_attr . '>';
+    echo '<ul class="menu"' . $menu_id . '>';
     wp_list_pages([
         'title_li' => '',
         'depth'    => 1,
