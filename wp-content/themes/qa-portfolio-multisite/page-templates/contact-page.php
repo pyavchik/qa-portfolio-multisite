@@ -28,7 +28,7 @@ $page_content = trim((string) get_post_field('post_content', get_the_ID()));
         <p><?php echo esc_html($contact_cta); ?></p>
     </article>
     <article class="contact-card">
-        <h2>Contact form</h2>
+        <h2><?php echo $page_content !== '' ? 'Get in touch' : 'Contact form'; ?></h2>
         <?php if ($page_content !== '') : ?>
             <div class="rich-text">
                 <?php echo apply_filters('the_content', $page_content); ?>
