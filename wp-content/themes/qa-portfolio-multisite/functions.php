@@ -116,6 +116,77 @@ function qa_portfolio_render_section_heading(string $eyebrow, string $title, str
     echo '</div>';
 }
 
+function qa_portfolio_slugify(string $value): string
+{
+    $value = strtolower(wp_strip_all_tags($value));
+    $value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
+    $value = trim($value, '-');
+
+    return $value !== '' ? $value : 'section';
+}
+
+function qa_portfolio_prepare_document_content(string $content): array
+{
+    $outline = [];
+    $used_ids = [];
+
+    $prepared = preg_replace_callback('/<h([2-4])([^>]*)>(.*?)<\/h\1>/is', function (array $matches) use (&$outline, &$used_ids): string {
+        $level = (int) $matches[1];
+        $attributes = (string) $matches[2];
+        $inner_html = (string) $matches[3];
+        $title = trim(wp_strip_all_tags($inner_html));
+
+        if ($title === '') {
+            return $matches[0];
+        }
+
+        if (preg_match('/\sid=("|\')(.*?)\1/i', $attributes, $id_match)) {
+            $anchor = sanitize_title($id_match[2]);
+        } else {
+            $anchor = qa_portfolio_slugify($title);
+        }
+
+        if (isset($used_ids[$anchor])) {
+            $used_ids[$anchor]++;
+            $anchor .= '-' . $used_ids[$anchor];
+        } else {
+            $used_ids[$anchor] = 1;
+        }
+
+        $outline[] = [
+            'level' => $level,
+            'title' => $title,
+            'id'    => $anchor,
+        ];
+
+        $clean_attributes = preg_replace('/\sid=("|\')(.*?)\1/i', '', $attributes) ?? $attributes;
+
+        return sprintf(
+            '<h%d%s id="%s"><a class="doc-anchor-link" href="#%s" aria-label="%s">%s</a></h%d>',
+            $level,
+            $clean_attributes,
+            esc_attr($anchor),
+            esc_attr($anchor),
+            esc_attr(sprintf(__('Link to section: %s', 'qa-portfolio-multisite'), $title)),
+            $inner_html,
+            $level
+        );
+    }, $content);
+
+    return [
+        'content' => $prepared ?? $content,
+        'outline' => $outline,
+    ];
+}
+
+function qa_portfolio_estimated_read_time(string $content): int
+{
+    $word_count = str_word_count(wp_strip_all_tags($content));
+    $minutes = (int) ceil($word_count / 220);
+
+    return max(1, $minutes);
+}
+
 function qa_portfolio_register_pattern_category(): void
 {
     if (function_exists('register_block_pattern_category')) {
