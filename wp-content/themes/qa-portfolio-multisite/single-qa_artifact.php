@@ -14,20 +14,31 @@ $coverage = (string) get_post_meta(get_the_ID(), 'qa_artifact_coverage', true);
 $highlight = (string) get_post_meta(get_the_ID(), 'qa_artifact_highlights', true);
 $tools = qa_portfolio_get_meta_list(get_the_ID(), 'qa_artifact_tools');
 $read_time = qa_portfolio_estimated_read_time($raw_content);
+$permalink = get_permalink();
 ?>
 <section class="doc-shell section">
     <div class="container">
         <article class="doc-page">
             <header class="doc-header-card">
+                <div class="doc-breadcrumbs" aria-label="<?php esc_attr_e('Document location', 'qa-portfolio-multisite'); ?>">
+                    <span class="doc-breadcrumbs__item"><?php esc_html_e('QA Portfolio Space', 'qa-portfolio-multisite'); ?></span>
+                    <span class="doc-breadcrumbs__sep" aria-hidden="true">/</span>
+                    <span class="doc-breadcrumbs__item"><?php echo esc_html($artifact_type !== '' ? $artifact_type : 'QA Artifact'); ?></span>
+                </div>
                 <div class="doc-header-main">
                     <p class="eyebrow">QA Artifact</p>
-                    <h1 class="doc-title"><?php the_title(); ?></h1>
+                    <div class="doc-title-row">
+                        <h1 class="doc-title"><?php the_title(); ?></h1>
+                        <a class="doc-copy-link" href="<?php echo esc_url($permalink); ?>"><?php esc_html_e('Copy link', 'qa-portfolio-multisite'); ?></a>
+                    </div>
                     <p class="doc-summary"><?php echo esc_html(get_the_excerpt() ?: 'Structured QA artifact presented in a documentation-first layout with section anchors, traceability context, and recruiter-friendly formatting.'); ?></p>
                 </div>
                 <div class="doc-meta-row">
-                    <span class="doc-pill"><?php echo esc_html($artifact_type !== '' ? $artifact_type : 'QA Documentation'); ?></span>
-                    <span class="doc-pill doc-pill--neutral"><?php echo esc_html(sprintf(_n('%d min read', '%d min read', $read_time, 'qa-portfolio-multisite'), $read_time)); ?></span>
-                    <span class="doc-pill doc-pill--neutral"><?php echo esc_html(get_the_date()); ?></span>
+                    <span class="doc-meta-item doc-meta-item--primary"><?php echo esc_html($artifact_type !== '' ? $artifact_type : 'QA Documentation'); ?></span>
+                    <span class="doc-meta-sep" aria-hidden="true">•</span>
+                    <span class="doc-meta-item"><?php echo esc_html(sprintf(_n('%d min read', '%d min read', $read_time, 'qa-portfolio-multisite'), $read_time)); ?></span>
+                    <span class="doc-meta-sep" aria-hidden="true">•</span>
+                    <span class="doc-meta-item"><?php echo esc_html(get_the_date()); ?></span>
                 </div>
                 <div class="doc-byline">
                     <div class="doc-avatar" aria-hidden="true"><?php echo esc_html(strtoupper(substr($author_name, 0, 1))); ?></div>
