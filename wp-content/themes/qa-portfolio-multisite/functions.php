@@ -125,6 +125,48 @@ function qa_portfolio_slugify(string $value): string
     return $value !== '' ? $value : 'section';
 }
 
+function qa_portfolio_enhance_document_markup(string $content): string
+{
+    $content = preg_replace_callback('/<a([^>]*)href=("|\')(https?:\/\/[^"\']+\/browse\/[A-Z]+-\d+)\\2([^>]*)>(.*?)<\/a>/is', function (array $matches): string {
+        $before = (string) $matches[1];
+        $quote = (string) $matches[2];
+        $href = (string) $matches[3];
+        $after = (string) $matches[4];
+        $label = trim(wp_strip_all_tags((string) $matches[5]));
+
+        if ($label === '') {
+            return $matches[0];
+        }
+
+        $attrs = $before . $after;
+
+        if (preg_match('/\sclass=("|\')(.*?)\1/i', $attrs, $class_match)) {
+            $classes = trim($class_match[2] . ' doc-issue-link');
+            $attrs = preg_replace('/\sclass=("|\')(.*?)\1/i', ' class="' . esc_attr($classes) . '"', $attrs) ?? $attrs;
+        } else {
+            $attrs .= ' class="doc-issue-link"';
+        }
+
+        return sprintf('<a%s href=%s%s%s>%s</a>', $attrs, $quote, esc_url($href), $quote, esc_html($label));
+    }, $content) ?? $content;
+
+    $statuses = [
+        '🔴 Highest' => 'doc-status doc-status--removed',
+        '🟠 High'    => 'doc-status doc-status--inprogress',
+        '🟡 Low'     => 'doc-status doc-status--moved',
+        'Highest'    => 'doc-status doc-status--removed',
+        'High'       => 'doc-status doc-status--inprogress',
+        'Low'        => 'doc-status doc-status--moved',
+    ];
+
+    foreach ($statuses as $label => $classes) {
+        $replacement = sprintf('<span class="%s">%s</span>', esc_attr($classes), esc_html($label));
+        $content = str_replace($label, $replacement, $content);
+    }
+
+    return $content;
+}
+
 function qa_portfolio_prepare_document_content(string $content): array
 {
     $outline = [];
@@ -173,8 +215,10 @@ function qa_portfolio_prepare_document_content(string $content): array
         );
     }, $content);
 
+    $prepared = qa_portfolio_enhance_document_markup($prepared ?? $content);
+
     return [
-        'content' => $prepared ?? $content,
+        'content' => $prepared,
         'outline' => $outline,
     ];
 }

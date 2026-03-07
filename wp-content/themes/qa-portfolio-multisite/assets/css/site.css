@@ -879,6 +879,63 @@ textarea {
   color: #091e42;
 }
 
+.doc-content a:not(.doc-anchor-link) {
+  color: #0c66e4;
+  text-decoration: none;
+}
+
+.doc-content a:not(.doc-anchor-link):hover,
+.doc-content a:not(.doc-anchor-link):focus {
+  color: #0055cc;
+  text-decoration: underline;
+}
+
+.doc-issue-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #deebff;
+  color: #0c66e4 !important;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.doc-issue-link:hover,
+.doc-issue-link:focus {
+  background: #cce0ff;
+  text-decoration: none !important;
+}
+
+.doc-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.doc-status--removed {
+  background: #ffebe6;
+  color: #ae2e24;
+}
+
+.doc-status--inprogress {
+  background: #fff3eb;
+  color: #a54800;
+}
+
+.doc-status--moved {
+  background: #fff7d6;
+  color: #7f5f01;
+}
+
 .doc-sidebar {
   position: sticky;
   top: 96px;
